@@ -255,3 +255,11 @@ assert.equal(formatDeliveryDuration(600_000), '10m');
 assert.equal(formatDeliveryDuration(3_600_000), '1h');
 
 console.log('delivery windows validate, evaluate boundaries, time zones and cooldown');
+
+const skippedSunday = normalizeDeliverySchedule({ timezone: 'Europe/Vienna', windows: [
+  { days: ['sun'], start: '02:10', end: '02:20' },
+] });
+const beforeSkippedSunday = evaluateDelivery(skippedSunday, at('2026-03-22T13:00:00Z'));
+assert.equal(beforeSkippedSunday.nextChangeAt, iso('2026-04-05T00:10:00Z'));
+assert.equal(beforeSkippedSunday.retryAt, iso('2026-04-05T00:10:00Z'));
+assert.equal(deliveryWindowActive(skippedSunday, at('2026-03-29T01:00:00Z')), false);

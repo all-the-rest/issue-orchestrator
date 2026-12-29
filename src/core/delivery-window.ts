@@ -378,9 +378,10 @@ function windowTransitions(schedule: DeliverySchedule, from: number): number[] {
   const parts = localParts(from, timezone);
   const base = Date.UTC(parts.year, parts.month - 1, parts.day);
   const transitions = new Set<number>();
-  // One day of look-behind covers overnight windows; eight days of look-ahead
-  // guarantee the next weekly opening regardless of the current weekday.
-  for (let offset = -1; offset <= 8; offset += 1) {
+  // One day of look-behind covers overnight windows. Allow up to three
+  // weeks ahead: a weekly opening may collapse during spring-forward,
+  // and a cooldown can defer the next eligible opening by another week.
+  for (let offset = -1; offset <= 22; offset += 1) {
     const date = new Date(base + offset * 86_400_000);
     const year = date.getUTCFullYear();
     const month = date.getUTCMonth() + 1;
